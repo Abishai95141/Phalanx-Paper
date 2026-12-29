@@ -1,0 +1,43 @@
+{
+ "e2_battery": {
+  "rows_old": 1440,
+  "mismatched": 0
+ },
+ "e2_B5iii": {
+  "N687": {
+   "mean": 1.1785932331294679e-06,
+   "differs": false
+  },
+  "N652": {
+   "mean": -2.0037750696532693e-07,
+   "differs": false
+  },
+  "T687": {
+   "mean": 4.3936796851775405e-06,
+   "differs": false
+  },
+  "E652": {
+   "mean": 0.0004384758669557353,
+   "differs": true
+  },
+  "XS": {
+   "mean": 0.0001701165088243052,
+   "differs": true
+  },
+  "XW": {
+   "mean": 8.348470282159467e-05,
+   "differs": true
+  },
+  "null_p95": 3.0096789195339485e-05
+ },
+ "e3_old_columns": {
+  "rows_old": 560,
+  "rows_new": 560,
+  "mismatched_cells": 0
+ },
+ "e4_old_columns": {
+  "rows_old": 80,
+  "rows_new": 80,
+  "mismatched_cells": 0
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "1_pipeline_valid": {
+  "all": false,
+  "failures": [
+   "N687|L0|GB",
+   "N687|L1|GB",
+   "N687|D-TEX|GB",
+   "N652|D-TEX|LR"
+  ]
+ },
+ "2_saturation": {
+  "L0|LR": false,
+  "L0|GB": true,
+  "L1|LR": false,
+  "L1|GB": false,
+  "L2|LR": false,
+  "L2|GB": false,
+  "L3|LR": false,
+  "L3|GB": false,
+  "D-ENGOFF|LR": false,
+  "D-ENGOFF|GB": false,
+  "D-TEX|LR": false,
+  "D-TEX|GB": false
+ },
+ "3_identity_vs_period": {
+  "L2|LR": {
+   "XS": 0.9744999999999999,
+   "T687": 0.790875,
+   "E652": 0.873625,
+   "reading": "mixed"
+  },
+  "L2|GB": {
+   "XS": 0.991,
+   "T687": 0.837875,
+   "E652": 0.7452500000000001,
+   "reading": "mixed"
+  },
+  "L3|LR": {
+   "XS": 0.9748750000000002,
+   "T687": 0.8174999999999999,
+   "E652": 0.877,
+   "reading": "mixed"
+  },
+  "L3|GB": {
+   "XS": 0.993125,
+   "T687": 0.8626250000000001,
+   "E652": 0.877,
+   "reading": "mixed"
+  }
+ },
+ "4_battery": {
+  "B1_fast": {
+   "aircraft (XS or XW)": true,
+   "period (T687 or E652)": true,
+   "class": "both",
+   "XS_differs": true
+  },
+  "B1_slow": {
+   "aircraft (XS or XW)": true,
+   "period (T687 or E652)": false,
+   "class": "aircraft only",
+   "XS_differs": false
+  },
+  "B2": {
+   "aircraft (XS or XW)": true,
+   "period (T687 or E652)": true,
+   "class": "both",
+   "XS_differs": true
+  },
+  "B3i": {
+   "aircraft (XS or XW)": true,
+   "period (T687 or E652)": true,
+   "class": "both",
+   "XS_differs": true
+  },
+  "B3ii": {
+   "aircraft (XS or XW)": false,
+   "period (T687 or E652)": false,
+   "class": "neither",
+   "XS_differs": false
+  },
+  "B4": {
+   "aircraft (XS or XW)": true,
+   "period (T687 or E652)": false,
+   "class": "aircraft only",
+   "XS_differs": true
+  },
+  "B5i": {
+   "aircraft (XS or XW)": true,
+   "period (T687 or E652)": true,
+   "class": "both",
+   "XS_differs": true
+  },
+  "B5ii": {
+   "aircraft (XS or XW)": true,
+   "period (T687 or E652)": true,
+   "class": "both",
+   "XS_differs": false
+  }
+ }
+}

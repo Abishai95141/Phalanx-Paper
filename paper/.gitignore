@@ -1,0 +1,8 @@
+# LaTeX by-products (main.bbl is kept: Springer asks for it)
+*.aux
+*.log
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz

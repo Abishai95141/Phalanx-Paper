@@ -1,0 +1,50 @@
+[
+ {
+  "code": "E0",
+  "title": "Estimator pilot",
+  "plan": "21 Nov 2026, 23:46",
+  "plan_commit": "1ca6273",
+  "results": "21 Nov 2026, 23:55",
+  "results_commit": "3c50ff7"
+ },
+ {
+  "code": "E0b",
+  "title": "Redesigned parts B2, B3 (ii), B6",
+  "plan": "22 Nov 2026, 00:00",
+  "plan_commit": "6324a56",
+  "results": "22 Nov 2026, 00:04",
+  "results_commit": "387d179"
+ },
+ {
+  "code": "E2",
+  "title": "Separability of real flights",
+  "plan": "22 Nov 2026, 00:57",
+  "plan_commit": "c6aa52e",
+  "results": "22 Nov 2026, 02:16",
+  "results_commit": "cefd4b8"
+ },
+ {
+  "code": "E3",
+  "title": "Graded defects",
+  "plan": "22 Nov 2026, 01:27",
+  "plan_commit": "5a80b6c",
+  "results": "22 Nov 2026, 02:24",
+  "results_commit": "20e254c"
+ },
+ {
+  "code": "E4",
+  "title": "Two generators",
+  "plan": "22 Nov 2026, 02:19",
+  "plan_commit": "d98a50a",
+  "results": "22 Nov 2026, 02:35",
+  "results_commit": "2f52226"
+ },
+ {
+  "code": "E0c",
+  "title": "Level part B5 (iii)",
+  "plan": "22 Nov 2026, 03:10",
+  "plan_commit": "87a9f4d",
+  "results": "22 Nov 2026, 03:20",
+  "results_commit": "36ab175"
+ }
+]

@@ -1,0 +1,1 @@
+{"flights": ["652200306252041", "652200306260449"], "channels": ["N1 %", "N2 %", "EGT C", "FF lb/h"], "rms_airborne": [[0.89, 0.81, 16.33, 38.07], [1.40, 1.12, 20.82, 65.72]], "note": "recomputed from raw flights with analysis/paper_e4/src/gen.py and the stored weights, 2026-12-28"}

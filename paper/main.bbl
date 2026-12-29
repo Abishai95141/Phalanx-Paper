@@ -1,0 +1,151 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{ang2023}
+Ang, Y., Huang, Q., Bao, Y., Tung, A.K.H., Huang, Z.: {TSGBench}: Time series
+  generation benchmark. Proceedings of the VLDB Endowment  \textbf{17}(3),
+  305--318 (2023). \doi{10.14778/3632093.3632097}
+
+\bibitem{arias2021}
+Arias~Chao, M., Kulkarni, C., Goebel, K., Fink, O.: Aircraft engine
+  run-to-failure dataset under real flight conditions for prognostics and
+  diagnostics. Data  \textbf{6}(1), ~5 (2021). \doi{10.3390/data6010005}
+
+\bibitem{bischoff2024}
+Bischoff, S., Darcher, A., Deistler, M., Gao, R., Gerken, F., et~al.: A
+  practical guide to sample-based statistical distances for evaluating
+  generative models in science. Transactions on Machine Learning Research
+  (2024)
+
+\bibitem{cakiroglu2026}
+Cakiroglu, M.O., Lu, Z., Dalkilic, M., Kurban, H.: Where the real clips came
+  from: Corpus identity in {AI}-generated video detection. arXiv:2606.31004
+  (2026)
+
+\bibitem{chaibub2019}
+Chaibub~Neto, E., Pratap, A., Perumal, T.M., et~al.: Detecting the impact of
+  subject characteristics on machine learning-based diagnostic applications.
+  npj Digital Medicine  \textbf{2} (2019). \doi{10.1038/s41746-019-0178-x}
+
+\bibitem{cho2014}
+Cho, K., van Merri{\"e}nboer, B., Gulcehre, C., Bahdanau, D., Bougares, F.,
+  Schwenk, H., Bengio, Y.: Learning phrase representations using {RNN}
+  encoder--decoder for statistical machine translation. In: Proceedings of the
+  2014 Conference on Empirical Methods in Natural Language Processing (EMNLP).
+  pp. 1724--1734 (2014)
+
+\bibitem{dahmen2019}
+Dahmen, J., Cook, D.: {SynSys}: A synthetic data generation system for
+  healthcare applications. Sensors  \textbf{19}(5), ~1181 (2019).
+  \doi{10.3390/s19051181}
+
+\bibitem{davit2012}
+Davit, B.M., Chen, M.L., Conner, D.P., et~al.: Implementation of a
+  reference-scaled average bioequivalence approach for highly variable generic
+  drug products by the {US} {Food and Drug Administration}. The AAPS Journal
+  \textbf{14}(4),  915--924 (2012)
+
+\bibitem{esteban2017}
+Esteban, C., Hyland, S.L., R{\"a}tsch, G.: Real-valued (medical) time series
+  generation with recurrent conditional {GANs}. arXiv:1706.02633 (2017)
+
+\bibitem{fhwa2019}
+{Federal Highway Administration}: Traffic analysis toolbox volume {III}:
+  Guidelines for applying traffic microsimulation modeling software, 2019
+  update. Tech. Rep. FHWA-HOP-18-036, U.S. Department of Transportation (2019)
+
+\bibitem{gorinevsky2012}
+Gorinevsky, D., Matthews, B., Martin, R.: Aircraft anomaly detection using
+  performance models trained on fleet data. In: Conference on Intelligent Data
+  Understanding (CIDU 2012). IEEE (2012). \doi{10.1109/CIDU.2012.6382196}
+
+\bibitem{krause2024}
+Krause, C., et~al.: {CaloChallenge} 2022: A community challenge for fast
+  calorimeter simulation. arXiv:2410.21611 (2024)
+
+\bibitem{lopezpaz2017}
+Lopez-Paz, D., Oquab, M.: Revisiting classifier two-sample tests. In:
+  International Conference on Learning Representations (ICLR) (2017)
+
+\bibitem{mauthe2026}
+Mauthe, F., Braun, C., Raible, J., Zeiler, P., Huber, M.F.: Overview of
+  publicly available degradation data sets for tasks within prognostics and
+  health management. arXiv:2403.13694v3 (2026)
+
+\bibitem{dashlink}
+{NASA Ames Research Center}: Sample flight data: flight recorder data of 35
+  regional jets, {DASHlink} project 85.
+  \url{https://c3.nasa.gov/dashlink/projects/85/}; catalogue entries ``Flight
+  Data For Tail 652'' to ``Tail 687'' at \url{https://data.nasa.gov} (2012),
+  catalogue last accessed 2026/11/21
+
+\bibitem{nili2014}
+Nili, H., Wingfield, C., Walther, A., Su, L., Marslen-Wilson, W., Kriegeskorte,
+  N.: A toolbox for representational similarity analysis. PLoS Computational
+  Biology  \textbf{10}(4),  e1003553 (2014)
+
+\bibitem{oberkampf2006}
+Oberkampf, W.L., Barone, M.F.: Measures of agreement between computation and
+  experiment: Validation metrics. Journal of Computational Physics
+  \textbf{217}(1),  5--36 (2006). \doi{10.1016/j.jcp.2006.03.037}
+
+\bibitem{platzer2021}
+Platzer, M., Reutterer, T.: Holdout-based empirical assessment of mixed-type
+  synthetic data. Frontiers in Big Data  \textbf{4},  679939 (2021).
+  \doi{10.3389/fdata.2021.679939}
+
+\bibitem{rhule2002}
+Rhule, H.H., Maltese, M.R., Donnelly, B.R., Eppinger, R.H., Brunner, J.K.,
+  Bolte, J.H.: Development of a new biofidelity ranking system for
+  anthropomorphic test devices. Stapp Car Crash Journal  \textbf{46},  477--512
+  (2002). \doi{10.4271/2002-22-0024}
+
+\bibitem{saeb2017}
+Saeb, S., Lonini, L., Jayaraman, A., Mohr, D.C., Kording, K.P.: The need to
+  approximate the use-case in clinical machine learning. GigaScience
+  \textbf{6}(5) (2017). \doi{10.1093/gigascience/gix019}
+
+\bibitem{saxena2008}
+Saxena, A., Goebel, K., Simon, D., Eklund, N.: Damage propagation modeling for
+  aircraft engine run-to-failure simulation. In: International Conference on
+  Prognostics and Health Management (PHM 2008). IEEE (2008).
+  \doi{10.1109/PHM.2008.4711414}
+
+\bibitem{scarso2024}
+Scarso, S., Staudacher, S., Mathes, J., Schwarz, N.: A model to assess the
+  importance of runway and taxiway particles to aircraft engine compressor
+  deterioration. Frontiers in Mechanical Engineering  \textbf{10},  1420472
+  (2024). \doi{10.3389/fmech.2024.1420472}
+
+\bibitem{simon2015}
+Simon, D.L., Rinehart, A.W.: A model-based anomaly detection approach for
+  analyzing streaming aircraft engine measurement data. Tech. Rep.
+  NASA/TM-2015-218454, NASA Glenn Research Center (2015)
+
+\bibitem{stenger2025}
+Stenger, M., Leppich, R., Bauer, A., Kounev, S.: {STEB}: In search of the best
+  evaluation approach for synthetic time series. arXiv:2505.21160 (2025)
+
+\bibitem{walther2016}
+Walther, A., Nili, H., Ejaz, N., Alink, A., Kriegeskorte, N., Diedrichsen, J.:
+  Reliability of dissimilarity measures for multi-voxel pattern analysis.
+  NeuroImage  \textbf{137},  188--200 (2016)
+
+\bibitem{weiss2022a}
+Weiss, M., Staudacher, S., Becchio, D., Keller, C., Mathes, J.: Steady-state
+  fault detection with full-flight data. Machines  \textbf{10}(2), ~140 (2022).
+  \doi{10.3390/machines10020140}
+
+\bibitem{weiss2022b}
+Weiss, M., Staudacher, S., Mathes, J.: Uncertainty quantification for
+  full-flight data based engine fault detection with neural networks. Machines
+  \textbf{10}(10), ~846 (2022). \doi{10.3390/machines10100846}
+
+\bibitem{yoon2019}
+Yoon, J., Jarrett, D., van~der Schaar, M.: Time-series generative adversarial
+  networks. In: Advances in Neural Information Processing Systems 32 (NeurIPS
+  2019) (2019)
+
+\end{thebibliography}

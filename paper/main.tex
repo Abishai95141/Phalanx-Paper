@@ -1,0 +1,441 @@
+% Springer LNCS single-column proceedings format (llncs class v2.26, splncs04 bibliography style).
+% Build: latexmk -pdf main.tex
+% Figures 2-4 are generated from committed result files by src/make_figures.py (see README.md).
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\usepackage{microtype}
+\usepackage{marvosym}  % \Letter: Springer's envelope mark for the corresponding author
+
+% Alt text: Springer's 2026 llncs.cls defines \Description; the TeX Live class (v2.26) does not.
+\providecommand{\Description}[1]{}
+
+\newcommand{\Dhat}{\widehat{D^2}}
+\newcommand{\pct}{\,\%}
+
+\begin{document}
+
+\title{Indistinguishable from Which Aircraft?\\ Judging Synthetic Engine Telemetry Against\\ the Difference Between
+Real Aircraft}
+\titlerunning{Indistinguishable from Which Aircraft?}
+
+\author{Ravi~Kumar~Tenali\inst{1(\textnormal{\Letter})} \and
+Joel~John~M\inst{1} \and
+Anitha~Potnuri\inst{2} \and
+Abishai~K~C\inst{3} \and
+Jai~Surya~R\inst{3}}
+\authorrunning{R. K. Tenali et al.}
+\institute{Department of Computer Science and Engineering, Saveetha Engineering College, Chennai 602105, India\\
+\email{engineer.ravikumar@gmail.com, joeljohn@saveetha.ac.in} \and
+Department of Artificial Intelligence and Data Science, Saveetha Engineering College, Chennai 602105, India\\
+\email{annithaa.potnuri99@gmail.com} \and
+Student, Saveetha Engineering College, Chennai 602105, India\\
+\email{abishaioff@gmail.com, jaisurya1882005@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Synthetic engine sensor data are increasingly used to build predictive-maintenance models. Their realism is usually
+judged by whether a classifier can tell them from real data, or whether models trained on them work on real data,
+against a reference from a random split of one real data set. Real aircraft of one type differ from each other
+and over time, so that reference is not neutral. We read every measure against the difference between two real
+aircraft and test it on candidates whose departure from real data is known, using public flight-recorder data of two
+regional jets (491 flights; four channels per engine at 4\,Hz). Plug-in distances used as realism bars are 7--96\pct{} sampling floor at 55 flights per set; a
+cross-validated estimator removes this. Classifiers separate the two aircraft at an AUC of 0.95--1.00 even on
+dynamics alone, and one aircraft months or years apart at 0.61--0.94. On graded defects injected into real flights,
+referenced classifier and train-on-synthetic-test-on-real scores flag nothing, while the unreferenced classifier
+flags everything, real flights included. A nine-part behavioural battery flags each behavioural defect on the mechanism
+it targets and passes same-period real data. It also separates the failure profiles of a grey-box and a learned
+generator that both classifiers score at an AUC of 1.000. The study is exploratory and uses one aircraft pair.
+
+\keywords{Synthetic data evaluation \and Flight recorder data \and Turbofan engine \and Two-sample testing \and
+Prognostics and health management.}
+\end{abstract}
+
+% =====================================================================================================
+\section{Introduction}
+
+Data-driven prognostics for aircraft engines rests largely on simulated data. A recent survey found every public
+aircraft-engine degradation data set to be simulated~\cite{mauthe2026}; the most used come from
+C-MAPSS~\cite{saxena2008} and N-CMAPSS~\cite{arias2021}. Virtual fleets and learned generators are proposed to make up
+for the shortage of recorded failures. Before their output is used, someone has to decide whether it behaves like
+the data a real fleet would record.
+
+The usual tests come from the evaluation of time-series generators: a classifier trained to separate synthetic from
+real data (the discriminative score, or classifier two-sample test~\cite{yoon2019,lopezpaz2017}), a model trained on
+synthetic data and tested on real data (TSTR~\cite{esteban2017}), and distribution distances. Where a reference value
+is reported, it usually comes from a random split of one real pool~\cite{platzer2021,bischoff2024,ang2023}. Fleet data break
+that reference. Aircraft of one type differ through sensor offsets, deterioration, configuration and route
+mix~\cite{gorinevsky2012,weiss2022b}, and classifiers learn unit identity when it is
+available~\cite{saeb2017,chaibub2019}. A simulator meant to represent a fleet produces new units, and should be expected to
+differ from any given real aircraft about as much as another real aircraft does. ``Indistinguishable from real''
+must therefore say \emph{which} real data.
+
+We read every measure against the difference between two real aircraft, the \emph{bar}, and ask what classifier
+scores, TSTR and a behavioural battery report for candidates whose departure from real data is known. Our
+contributions are:
+\begin{enumerate}
+\item evidence that plug-in distances used as such bars are largely sampling floor, and a cross-validated estimator
+that is zero under the null and stable in the number of flights (Sect.~\ref{sec:e0});
+\item a measurement of how separable real flights are, between two aircraft and within one aircraft over time, with
+controls for sensor offsets and recorder texture (Sect.~\ref{sec:e2});
+\item the verdicts of each measure on six graded defects and on real candidates, against one common bar
+(Sect.~\ref{sec:e3});
+\item a case study of a grey-box and a learned recurrent generator (Sect.~\ref{sec:e4}).
+\end{enumerate}
+The study is exploratory: one aircraft pair, and every flight had been used in earlier development work. Each
+analysis plan was committed to version control before its computation; deviations are reported.
+
+% =====================================================================================================
+\section{Related Work}
+
+\textbf{Evaluating synthetic time series.} Discriminative and predictive scores~\cite{yoon2019},
+TSTR~\cite{esteban2017} and distribution distances dominate. The discriminative score varies with classifier
+training, architecture and data size~\cite{ang2023}, and a benchmark of 41 measures places it among the least
+reliable~\cite{stenger2025}. Reference values from disjoint real subsets are
+recommended~\cite{platzer2021,bischoff2024}. References between \emph{units} are rare: SynSys compares synthetic
+smart-home data with another home and another period~\cite{dahmen2019}, and a study of generated-video detection
+reports separability between real source collections as an ``identity floor''~\cite{cakiroglu2026}. We found no such
+reference for continuous multichannel machine sensor data.
+
+\textbf{References from real-unit variability.} Other fields scale tolerances by the spread of real units: crash-dummy
+biofidelity ranking against the scatter of cadaver responses~\cite{rhule2002}, traffic-simulation
+calibration~\cite{fhwa2019}, reference-scaled bioequivalence~\cite{davit2012}, noise ceilings in
+neuroscience~\cite{nili2014} and real-versus-real baselines for particle-physics simulators~\cite{krause2024}. The
+principle is not new; we adapt it to fleet sensor data.
+
+\textbf{Engine models and this data set.} N-CMAPSS took altitude, Mach number, throttle and inlet temperature from
+one aircraft of the data set we use and reports no comparison with its recorded engine channels~\cite{arias2021}.
+Weiss et al.\ drove a performance model with recorded flight conditions and fan speed~\cite{weiss2022a}, and compared
+a learned model's predictions of core speed, exhaust gas temperature (EGT) and fuel flow (FF) with the recordings of
+one engine~\cite{weiss2022b}; Scarso et al.\ used the missions as boundary conditions for a deterioration
+model~\cite{scarso2024}. Unmatched physics models are known to mismatch real engines~\cite{simon2015}. To our
+knowledge, no published work judges simulated or learned engine channels against the recorded channels of this data
+set using the difference between real aircraft as the acceptance bar.
+
+% =====================================================================================================
+\section{Data}\label{sec:data}
+
+The NASA DASHlink Sample Flight Data hold de-identified recordings of 35 four-engine regional jets of one type in
+commercial service~\cite{dashlink}. We use Tail 687 (archive 1, 2001) and Tail 652 (archive 8, 2003 and 2010). Per
+engine, fan speed N1 and core speed N2 (\%\,rpm), EGT ($^\circ$C) and FF (lb/h) are recorded at 4\,Hz on lattices of
+0.03125\pct{}, 0.5\,$^\circ$C and 8\,lb/h. Inputs are the lever angle of each engine, pressure altitude and Mach
+number (4\,Hz) and total air temperature (1\,Hz). A flight is eligible if it lasts at least 30\,min, has one take-off
+and one landing, at least 10\,min of cruise and at least 60\,s on the ground before departure. Airborne samples need
+all four N1 above 25\pct{} and the weight-on-wheels signal released; the N1 rule alone, used in our earlier work,
+admitted 4--30\pct{} taxi samples (5th--95th percentile over flights). Table~\ref{tab:data} lists the pools. Aircraft
+is confounded with calendar year: no Tail 652 flight shares a year with Tail 687.
+
+\begin{table}[t]
+\caption{Flight pools (eligible flights; median duration 1.5\,h for Tail 687, 1.8\,h for Tail 652).}\label{tab:data}
+\centering\small
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Tail & Period & Flights & Role \\
+\midrule
+687 & Apr--May 2001 & 77 & earlier period of the reference aircraft \\
+687 & Jul--Sep 2001 & 304 & reference and candidate halves (152 each, by date rank) \\
+687 & Apr--Sep 2001 & 152 & random subset used to fit both generators \\
+652 & Jun--Jul 2003 & 70 & bar (July 2003: 46 flights) \\
+652 & Jan--Mar 2010 & 40 & other era of the bar aircraft \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================================================
+\section{Method}\label{sec:method}
+
+\subsection{Reference Design}
+
+Every comparison uses three sets of 40 flights, the size of the smallest pool, redrawn 20 times
+(Fig.~\ref{fig:design}): a reference set $R$ of real flights of the target aircraft and period, a candidate set $C$,
+and a bar set $B$ of real flights of another aircraft, in the same month where available. A measure is computed for
+$(C,R)$ and $(B,R)$ in the same draw, and the verdict is read from the paired differences.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_design.pdf}
+\Description{Three-column diagram. Column 1: three sets of 40 flights, the reference R, the candidate C and the bar
+B (another aircraft). Column 2: the measures computed against R for both C and B: battery distance, classifier AUC
+and TSTR R-squared. Column 3: the paired difference over 20 draws and its 5th to 95th percentile interval, which is
+FAIL when entirely above zero, PASS when entirely below zero and INCONCLUSIVE otherwise.}
+\caption{Evaluation design. Candidate and bar are scored against the same reference in each draw. The unreferenced
+practice (flag a candidate whose own AUC exceeds a fixed value) is reported for comparison.}\label{fig:design}
+\end{figure}
+
+\subsection{Behavioural Battery}
+
+The battery (Table~\ref{tab:battery}) targets mechanisms that coupled engine dynamics produce: cross-channel coupling,
+lead--lag order, dynamic response, directed dependence and the corrected-parameter laws of gas turbines ($\theta$,
+$\delta$: inlet total temperature and pressure ratios). Each part reduces a flight to per-flight statistics and a
+set of flights to a group object $G$: medians or means over flights, or regressions fitted to pooled moments (B5).
+Levels enter only through B5\,(iii), which evaluates the fitted corrected FF and corrected EGT at corrected N2 of
+78.4, 88.2 and 98.0\pct{} and corrected N1 of 63.4, 83.0 and 102.6\pct{}, with EGT exponent $a^{*}=0.68$; all were
+fixed once from the 491 flights pooled.
+
+\begin{table}[t]
+\caption{Battery parts. Class: which real difference the part detects at 40 flights per set (Sect.~\ref{sec:e2});
+``aircraft'': Tail 652 vs 687; ``period'': one tail, months or years apart.}\label{tab:battery}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lp{5.45cm}ll@{}}
+\toprule
+Part & Per-flight statistic (airborne samples) & Targets & Class \\
+\midrule
+B1 fast & correlations of the 16 engine channels, band above 0.2\,Hz (120 pairs) & coupling & both \\
+B1 slow & the same, band below 0.2\,Hz & coupling & aircraft (weak) \\
+B2 & lag of peak cross-correlation of first differences, 5 pairs $\times$ 4 engines & lead--lag & aircraft $\gg$ period \\
+B3 (i) & coherence and log gain, lever$\to$FF, FF$\to$N2, FF$\to$N1, FF$\to$EGT, 3 bands & dynamics & both \\
+B3 (ii) & log time constant of first-order fits after lever steps (N1, FF, EGT) & step response & neither \\
+B4 & log Granger $F$, VAR(8) on differenced FF, N2, N1, EGT, 12 directed pairs & causal order & aircraft \\
+B5 (i) & scatter of corrected FF, $\mathrm{FF}/(\delta\sqrt{\theta})$, about a cubic in $\mathrm{N2}/\sqrt{\theta}$ & corrected law & aircraft $\gg$ period \\
+B5 (ii) & exponent $a$ minimising the scatter of $T_\mathrm{EGT}\theta^{-a}$ about a quadratic in $\mathrm{N1}/\sqrt{\theta}$ & corrected law & period $\geq$ aircraft \\
+B5 (iii) & log corrected FF and EGT at three fixed corrected speeds & level & period $>$ aircraft \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Distance Estimator and Verdict}
+
+For a part with $K$ components, the plug-in distance $\frac{1}{K}\sum_k |G_k(A)-G_k(B)|$ is positive even when $A$ and
+$B$ come from one population, and its expectation shrinks as the number of flights $n$ grows. We split each set at
+random into halves $A^{(1)},A^{(2)}$ and $B^{(1)},B^{(2)}$ and average over $S=20$ splits:
+\begin{equation}\label{eq:cv}
+\Dhat(A,B)=\frac{1}{S}\sum_{s=1}^{S}\frac{1}{K}\sum_{k=1}^{K}
+\bigl[G_k(A^{(1)}_s)-G_k(B^{(1)}_s)\bigr]\bigl[G_k(A^{(2)}_s)-G_k(B^{(2)}_s)\bigr].
+\end{equation}
+The two factors use disjoint flights, so the expectation is the squared difference of the population objects,
+exactly for means and approximately for medians and fitted curves; such cross-validated distances are used in
+representational analysis in neuroscience~\cite{walther2016}. It is zero under the null and
+can be negative. Two-block parts (B3\,(i), B5\,(iii)) sum their blocks; B5\,(i) is divided by the scatter of all
+flights pooled, so its scale is the same in every comparison.
+
+With $\Delta_d=\Dhat(C_d,R_d)-\Dhat(B_d,R_d)$ for draws $d=1,\dots,20$, a part FAILs if the 5th percentile of
+$\Delta_d$ is above zero, PASSes if the 95th percentile is below zero, and is INCONCLUSIVE otherwise; the battery flags
+a candidate if any part FAILs. The classifier is referenced in the same way (flag if the 5th percentile of
+$\mathrm{AUC}(C_d,R_d)-\mathrm{AUC}(B_d,R_d)$ is above zero), and so is TSTR (flag if the 95th percentile of
+$R^2_{C_d}-R^2_{B_d}$ is below zero). The unreferenced practice flags a candidate whose mean AUC exceeds 0.65, the
+upper end of our random-split AUCs.
+
+\subsection{Comparison Measures and Protocol}
+
+\textbf{Classifiers.} Per flight we compute feature families: engine-off readings of the 16 channels; airborne
+percentiles of each channel, absolute or relative to its engine-off value; dynamics (difference statistics and band
+powers); the B1 correlation matrices; recorder-step residue histograms (texture); and, separately, the battery's
+per-flight statistics. Ladders remove offsets (L1), levels and texture (L2), or keep only battery statistics (L3).
+Logistic regression (squared penalty, $C=0.1$) and histogram gradient boosting (200 iterations) are fitted inside five
+time-blocked folds (flights sorted by date and cut into contiguous blocks) and scored by flight-level AUC.
+
+\textbf{TSTR.} A ridge regression, trained on $C$ or $B$, predicts engine-1 EGT ten seconds ahead from N1, N2 and FF
+of all engines; its $R^2$ is computed on $R$.
+
+\textbf{Protocol.} Seeds are fixed per draw and candidate. Two deviations from the committed plans occurred. The
+pipeline check of Sect.~\ref{sec:e2} failed as written (4 of 24 random-split permutation tests at $p\le0.05$, all in
+one draw); over all five draws, 4 of 120 are (3.3\pct{}, all from that draw), and we report both readings. The
+planned dither for defect D6 was a no-op on lattice data and was widened before the run (Sect.~\ref{sec:e3}).
+
+% =====================================================================================================
+\section{Results}
+
+\subsection{Plug-in Bars Are Mostly Sampling Floor}\label{sec:e0}
+
+We recomputed the distances behind our earlier bars from saved per-flight statistics (110 flights of each tail;
+$n=10$ to 110 flights per set; 50 draws). With the plug-in estimator every curve falls as $n$ grows, and at $n=55$
+the same-tail random-split value is 7--96\pct{} of the between-aircraft value (Fig.~\ref{fig:e0}c): much of each
+bar measures sample size. The cross-validated estimator is centred on zero under the null (5 of 108 null
+intervals exclude zero; 5.4 expected) and flat in $n$ between aircraft (Fig.~\ref{fig:e0}b). Three parts were $n$-dependent as
+first defined: lags read on a 0.25\,s grid, medians of step time constants, and a per-phase level statistic scaled
+by within-flight ranges. Means of per-flight lags and of log time constants fixed the first two; the third was
+dropped. B5\,(iii), added after the defect study (Sect.~\ref{sec:e3}), is also centred on zero and stable in $n$. On statistics recomputed with the
+airborne rule of Sect.~\ref{sec:data}, 10 of 120 null intervals exclude zero (8.3\pct{}; 5\pct{} expected).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_estimator.pdf}
+\Description{Three panels. (a) Plug-in distance for B1 fast against flights per set from 10 to 110: the
+between-aircraft curve falls from 0.061 to 0.047 and the two same-tail curves fall from about 0.04 to 0.02. (b) The
+cross-validated distance: the between-aircraft curve is flat near 3.5 thousandths and both same-tail curves lie on
+zero. (c) Horizontal bars of the same-tail share of the between-aircraft plug-in value at 55 flights: B1 fast 40,
+B1 slow 50, B2 26, B3 (i) 51, B3 (ii) 75, B4 60, B5 (i) 7, B5 (ii) 96 and B6 56 percent.}
+\caption{Distance estimators against the number of flights per set: (a)~plug-in and (b)~cross-validated,
+Eq.~(\ref{eq:cv}), for B1 fast, with 95\pct{} intervals of the mean over 50 draws; (c)~same-tail random-split value
+as a share of the between-aircraft value, plug-in, $n=55$.}\label{fig:e0}
+\end{figure}
+
+\subsection{Real Flights Are Separable by Aircraft and by Period}\label{sec:e2}
+
+Random splits sit at chance (Table~\ref{tab:auc}). Two aircraft are separated at 0.95--1.00 by every feature set
+except recorder texture alone, including dynamics only (L2) and the battery's own statistics (L3); sixteen
+engine-off readings give 0.98--1.00. The same aircraft months or years apart is separated at 0.61--0.94. With
+dynamics only, the aircraft contrast stays at 0.97--0.99 while the period contrasts fall to 0.75--0.87, so aircraft
+identity carries more than sensor offsets; neither is near chance.
+
+\begin{table}[t]
+\caption{Flight-level AUC (logistic regression / gradient boosting), mean of 5 draws of 40 versus 40 flights.
+L0: all features; L1: offsets removed; L2: dynamics only; L3: battery statistics only.}\label{tab:auc}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Tails compared & L0 & L1 & L2 & L3 & engine-off & texture \\
+\midrule
+687 random split & .50/.50 & .50/.48 & .50/.48 & .54/.52 & .44/.47 & .50/.53 \\
+652 random split & .51/.48 & .52/.48 & .48/.48 & .51/.52 & .43/.48 & .51/.50 \\
+\addlinespace[2pt]
+687 Aug--Sep vs Apr--May 2001 & .88/.92 & .85/.89 & .79/.84 & .82/.86 & .71/.69 & .68/.70 \\
+652 2010 vs 2003 & .80/.94 & .80/.73 & .87/.75 & .88/.88 & .77/.61 & .68/.66 \\
+\addlinespace[2pt]
+652 Jul 2003 vs 687 Jul 2001 & .98/1.00 & .97/1.00 & .97/.99 & .98/.99 & 1.00/1.00 & .87/.83 \\
+652 2010 vs 687 Apr--May 2001 & .96/.98 & .95/.98 & .97/.99 & .98/.99 & 1.00/.98 & .69/.66 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The battery splits the two kinds of difference by part (Table~\ref{tab:battery}, class column; a part differs if its
+mean distance over 20 draws exceeds the 95th percentile of the random-split draws). B2, B4 and B5\,(i) differ mainly
+between aircraft, B5\,(ii) and B5\,(iii) mainly between periods, B1 fast and B3\,(i) about equally. Tail 652's
+corrected levels moved by about 2\pct{} between 2003 and 2010, against about 1\pct{} between the two aircraft. A
+single between-aircraft bar is therefore looser than the period difference for some parts and tighter for others.
+
+\subsection{What Each Measure Flags}\label{sec:e3}
+
+Candidates come from one half of the Tail 687 July--September flights and the reference from the other; the bar is
+Tail 652 in July 2003. Defects were applied to all four engines before any statistic was computed: D1 Gaussian noise
+of 0.5--4 recorder steps; D2 FF delayed by 0.25--2\,s; D3 an extra first-order EGT lag of 0.5--4\,s; D4 the FF band
+above 0.2\,Hz partly replaced by a phase-randomised copy (same spectrum, coupling broken); D5 the EGT rise above
+engine-off scaled by $+1$ to $+8$\pct{}; D6 N1 and N2 re-quantised on a single lattice. D1, D3, D5 and D6 re-round to
+the recorder step. Recorded values lie exactly on the lattice, so the planned $\pm0.5$-step dither for D6 changed
+nothing; we used $\pm0.64$ steps, which moves about a fifth of N1 and N2 samples by one step.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_detection.pdf}
+\Description{Matrix of verdicts. Rows: three real candidates and four levels of each defect D1 to D6. Columns: the
+nine battery parts, the battery overall, two referenced classifiers, referenced TSTR and the unreferenced
+classifier. Red cells mark FAIL or flag. The referenced classifier and TSTR columns contain no flags. The
+unreferenced classifier column flags every defect row and two of the three real rows. The battery flags D1 to D4
+from the first or second level, D5 at 4 and 8 percent through B5 (iii) only, no D6 row, and the 2010 Tail 652 row
+through B1 slow and B2.}
+\caption{Verdicts for real candidates and graded defects (20 draws of 40 flights; reference: Tail 687,
+July--September 2001; bar: Tail 652, July 2003). Battery parts: F = FAIL, I = INCONCLUSIVE, P = PASS. Other columns:
+``flag'' if the measure rejects the candidate; ref.\ = referenced to the bar; unref.\ = mean AUC above 0.65.}
+\label{fig:e3}
+\end{figure}
+
+Unchanged flights are flagged by no measure (Fig.~\ref{fig:e3}). The referenced classifiers and TSTR flag nothing at
+all: another real aircraft already scores an AUC of 1.000 (gradient boosting, L0) or 0.978 (logistic regression, L2)
+and a TSTR $R^2$ of 0.012, against 0.785 for unchanged flights, so no candidate can do worse than the bar.
+Unreferenced, the classifier flags every defect at its smallest level, including the texture-only D6 and a
+$+1$\pct{} EGT gain, but also real Tail 687 flights from April--May (AUC 0.88) and Tail 652 flights from 2010 (1.00).
+
+The battery flags D1 at 0.5 steps, D2 at 0.25\,s, D3 at 0.5\,s, D4 at a fraction of 0.5 and D5 at $+4$\pct{} (about
+$+20\,^\circ$C at cruise), and passes D6 at every level. Defects fail the parts aimed at them: the FF delay fails B2,
+B4 and B1 fast; the EGT lag fails B1 fast and B3\,(i) from 0.5\,s, B2 and B4 from 1\,s and B3\,(ii) at 4\,s;
+decoupling fails B1 fast, B3\,(i) and B4; the EGT gain fails only the level part B5\,(iii), once it clearly exceeds
+the 1\pct{} between-aircraft level difference. Because B5\,(iii) was designed after a first run of this study
+showed the battery passing D5 at every level, this result is not a blind test; adding it changed no other
+verdict. Real Tail 687 flights from April--May pass. Tail 652 flights from
+2010 fail B1 slow and B2: the bar aircraft in another era lies farther from the reference than its own 2003 flights.
+B1 slow and B3\,(ii) resolve nothing at 40 flights. TSTR is not monotonic in noise ($R^2$ 0.48 at one step,
+0.78 at four).
+
+\subsection{Case Study: Two Generators}\label{sec:e4}
+
+Both generators map the recorded inputs of a flight to N1, N2, EGT and FF of each engine and were fitted to the same
+152 Tail 687 flights. \textbf{G1}, frozen from earlier work, is a physics-structured grey-box model: monotone
+steady-state maps for fuel control, core, fan and EGT, first-order dynamics with asymmetric rate limits, unit offsets
+from a fleet prior, a vector-autoregressive discrepancy layer and a recorder model, run open loop and fitted by
+output-error least squares. \textbf{G2} is a gated recurrent unit network~\cite{cho2014} with 64 hidden units, shared
+by the engines and trained on free-run simulation error (122 training and 30 validation flights; best validation loss
+at step 3{,}900 of 4{,}000, still falling); outputs are rounded to the recorder step. On two test flights its
+free-run RMS error is 0.9--1.4\pct{} (N1), 0.8--1.1\pct{} (N2), 16--21\,$^\circ$C (EGT) and 38--66\,lb/h (FF). Both
+generate all 110 Tail 652 flights; reference and candidate sets are disjoint Tail 652 flights, and the bar is
+Tail 687.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_generators.pdf}
+\Description{Dot plot on a symmetric log scale of the ratio of each candidate's battery distance to the median bar
+distance, for six battery parts, with verdict letters above. Real Tail 652 sits near zero and passes. G1 grey-box
+lies 1.6 to 55 times above the bar and fails every part shown. G2 GRU lies 26 to 59 times above the bar on B1 fast,
+B2, B3 (i) and B4, below it on B5 (i), and near it on B5 (iii). For B1 slow, B3 (ii) and B5 (ii) only verdict
+letters are shown.}
+\caption{Battery distance of real and generated Tail 652 flights to other real Tail 652 flights, divided by the median
+distance of Tail 687 (the bar). Markers: median over 20 draws; whiskers: 5th--95th percentile; grey boxes: spread of
+the bar itself; symmetric-log axis, linear within $\pm0.1$. Top row: verdicts. For the last three parts the bar is
+close to zero, so only verdicts are shown.}\label{fig:e4}
+\end{figure}
+
+Real Tail 652 is flagged by no measure (Fig.~\ref{fig:e4}). Both generators score an AUC of 1.000 with both
+classifiers: unreferenced, the classifier flags both and cannot rank them; referenced to the bar (AUC 0.999), it
+flags neither. Median TSTR $R^2$ is 0.885 for real flights, 0.827 for G1, 0.816 for G2 and 0.754 for the bar, so
+referenced TSTR flags neither. The battery fails G1 on eight of nine parts and G2 on five, with median ratios to the
+bar of 1.6 (B2) to 55 (B5\,(iii)) for G1 and 26 to 59 for G2 on B1 fast, B2, B3\,(i) and B4. The profiles differ.
+G2 reproduces the corrected FF law (B5\,(i) PASS, ratio 0.16) and cannot be told from real data on the level part,
+but its coupling and lead--lag are worse than G1's (B1 fast 59 versus 25, B2 26 versus 1.6, B4 53 versus 13). G1 is
+closer on lead--lag and far off in level (B5\,(iii), 55).
+
+% =====================================================================================================
+\section{Discussion}
+
+\textbf{Why the classifier fails as an acceptance test here.} It detects every difference: aircraft, period, sensor
+offsets and recorder texture. Unreferenced, it rejects real data; referenced to another aircraft, it is saturated
+and accepts everything. Neither framing gives a usable rule on these data, though its feature ladder remains a diagnostic of
+\emph{what} differs, as trivial-cue analyses in other modalities suggest~\cite{cakiroglu2026}.
+TSTR measures one predictive relation; here the bar aircraft scored below every defect.
+
+\textbf{What the battery adds, and what it costs.} Against the same bar, the battery passed real data of the same
+aircraft months earlier, failed defects on the parts that target them, ignored a texture-only change, and placed the
+two generators' failures in different mechanisms. A single score cannot carry this. The cost is design work: three
+parts had to be redefined because their group summaries depended on $n$, and the level part was added only after the
+battery missed a level defect.
+
+\textbf{What a pass would mean.} A candidate inside the bar is consistent with another aircraft of the fleet on the tested
+statistics, which is not adequacy for a use~\cite{oberkampf2006}. The bar also depends on which aircraft
+and period define it: Tail 652's own 2010 flights failed two parts against a bar built from its 2003 flights. A
+fleet-level test needs aircraft as the unit of inference, a margin above one as in reference-scaled
+bioequivalence~\cite{davit2012}, and a check on the spread between simulated aircraft, since a simulator whose
+aircraft all equal the fleet mean would pass too easily. Our recommendations: report a real-to-real reference of the
+kind the use requires (another unit, another period); use estimators that are zero under the null and state $n$; and
+judge mechanisms with targeted statistics, reporting a profile of verdicts rather than one score.
+
+\textbf{Limitations.} One aircraft pair, with aircraft confounded with calendar year, and development data only, so
+every result is exploratory. Draws come from finite pools, so percentiles over draws understate sampling spread. The
+defects are synthetic and applied to all engines. G2 is one training run with fixed hyper-parameters and incomplete
+convergence, and both generators were fitted to Tail 687 flights that also enter the bar pool of
+Sect.~\ref{sec:e4}.
+
+% =====================================================================================================
+\section{Conclusion}
+
+On two real aircraft, flight-level classifiers separate aircraft and periods so well that, referenced or not, they
+cannot serve as an acceptance test for synthetic engine telemetry. Behavioural statistics, estimated without sampling
+floor and read against the difference between real aircraft, flagged graded defects on the mechanisms they target,
+passed real data of the same aircraft and told a grey-box from a learned generator. The next step is a fleet: the
+same design across many aircraft in overlapping periods, with aircraft-level inference and a stated margin.
+
+\begin{credits}
+\subsubsection{\ackname} We thank NASA Ames Research Center for making the Sample Flight Data public. [Funding
+statement to be added.]
+
+\subsubsection{Use of AI Tools.} An AI assistant (Claude, Anthropic) wrote analysis code and drafted text under the
+authors' direction. The authors checked every reported number against the committed result files and take full
+responsibility for the content.
+
+\subsubsection{Data and Code Availability.} The flight data are public~\cite{dashlink}. Analysis plans, code and
+per-flight statistics are available from the authors on request.
+
+\subsubsection{\discintname} The authors have no competing interests to declare that are relevant to the content of
+this article.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+
+\end{document}

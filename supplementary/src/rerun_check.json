@@ -1,0 +1,27 @@
+{
+ "E0": {
+  "values": 32400,
+  "identical": 32400,
+  "max_abs_diff": 0.0
+ },
+ "E2 classifiers": {
+  "values": 360,
+  "identical": 360,
+  "max_abs_diff": 0.0
+ },
+ "E2 battery": {
+  "values": 1620,
+  "identical": 1620,
+  "max_abs_diff": 0.0
+ },
+ "E3": {
+  "values": 6720,
+  "identical": 6720,
+  "max_abs_diff": 0.0
+ },
+ "E4": {
+  "values": 960,
+  "identical": 960,
+  "max_abs_diff": 0.0
+ }
+}

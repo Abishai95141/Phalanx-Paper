@@ -1,0 +1,9 @@
+# Versions used for the paper (Python 3.14.6)
+numpy==2.3.5
+scipy==1.17.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+# only to regenerate the grey-box model G1 from raw flights
+numba==0.63.1
+# only to retrain the recurrent network G2
+# jax==0.11.2
